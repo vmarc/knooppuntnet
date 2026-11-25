@@ -2,7 +2,7 @@ package kpn.core.tools.poi
 
 import kpn.api.common.location.Location
 import kpn.api.common.poi.Poi
-import kpn.core.overpass.OverpassQueryExecutorImpl
+import kpn.core.overpass.OverpassQueryExecutorLocalImpl
 import kpn.core.poi.PoiConfiguration
 import kpn.core.poi.PoiDefinition
 import kpn.core.poi.PoiLoader
@@ -31,7 +31,7 @@ object PoiAnalyzerTool {
 
         Mongo.executeIn(options.poiDatabaseName) { poiDatabase =>
           val poiLoader = {
-            val overpassQueryExecutor = new OverpassQueryExecutorImpl()
+            val overpassQueryExecutor = new OverpassQueryExecutorLocalImpl()
             new PoiLoaderImpl(overpassQueryExecutor)
           }
           val poiRepository = new PoiRepositoryImpl(poiDatabase)

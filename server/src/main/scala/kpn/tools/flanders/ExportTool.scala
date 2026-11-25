@@ -25,6 +25,8 @@ import java.io.File
 import java.io.FileReader
 import java.nio.charset.Charset
 import java.util.Properties
+import java.util.concurrent.atomic.AtomicInteger
+import scala.collection.parallel.CollectionConverters.ImmutableIterableIsParallelizable
 
 object ExportTool {
   def main(args: Array[String]): Unit = {
@@ -36,7 +38,7 @@ object ExportTool {
     try {
       val overpassQueryExecutor = new OverpassQueryExecutorLocalImpl()
       val mongoDatabase = database(mongoClient, "kpn-prod")
-      new ExportTool(mongoDatabase, overpassQueryExecutor).export()
+      new ExportTool(mongoDatabase, overpassQueryExecutor).exportAll()
     }
     finally {
       mongoClient.close()
@@ -48,8 +50,8 @@ class ExportTool(database: Database, overpassQueryExecutor: OverpassQueryExecuto
 
   private val log = Log(classOf[ExportTool])
 
-  def export(): Unit = {
-    exportNetworks()
+  def exportAll(): Unit = {
+    // exportNetworks()
     exportProvinces()
   }
 
@@ -108,7 +110,10 @@ class ExportTool(database: Database, overpassQueryExecutor: OverpassQueryExecuto
       )
     )
     val relationIds = database.routes.aggregate[Id](pipeline).map(_._id)
-    relationIds.zipWithIndex.foreach { case (relationId, index) =>
+
+    val count = new AtomicInteger(0)
+    relationIds.par.foreach { relationId: Long =>
+      val index = count.incrementAndGet()
       println(s"$name ${index + 1}/${relationIds.size} relationId=$relationId")
       val xmlString = overpassQueryExecutor.executeQuery(Some(Timestamp(2024, 5, 8, 20, 0, 0)), QueryRelation(relationId))
       val filename = new File(s"$dirname/$relationId.xml")

@@ -2,7 +2,7 @@ package kpn.core.tools.monitor
 
 import kpn.api.base.ObjectId
 import kpn.core.overpass.OverpassQueryExecutor
-import kpn.core.overpass.OverpassQueryExecutorImpl
+import kpn.core.overpass.OverpassQueryExecutorLocalImpl
 import kpn.core.overpass.OverpassQueryExecutorRemoteImpl
 import kpn.core.util.Log
 import kpn.database.base.Database
@@ -28,7 +28,7 @@ object MonitorUpdateTool {
                   new OverpassQueryExecutorRemoteImpl()
                 }
                 else {
-                  new OverpassQueryExecutorImpl()
+                  new OverpassQueryExecutorLocalImpl()
                 }
               }
               val tool = new MonitorUpdateTool(database, overpassQueryExecutor)
