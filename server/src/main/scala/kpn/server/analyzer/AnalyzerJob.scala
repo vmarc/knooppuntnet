@@ -34,7 +34,8 @@ class AnalyzerJob(applicationName: String, analyzer: Analyzer, mailer: Mailer) {
     catch {
       case e: Exception =>
         log.error("Aborted during initial load", e)
-        mailer.send(s"$applicationName analyzer aborted during initial load", e.getStackTrace.mkString("\n"))
+        val text = s"""${e.getMessage}${e.getStackTrace.mkString("\n")}"""
+        mailer.send(s"$applicationName analyzer aborted during initial load", text)
         aborted = true
     }
     init = true
@@ -47,7 +48,8 @@ class AnalyzerJob(applicationName: String, analyzer: Analyzer, mailer: Mailer) {
     catch {
       case e: Exception =>
         log.error("Aborted", e)
-        mailer.send(s"$applicationName analyzer aborted", e.getStackTrace.mkString("\n"))
+        val text = s"""${e.getMessage}${e.getStackTrace.mkString("\n")}"""
+        mailer.send(s"$applicationName analyzer aborted", text)
         aborted = true
     }
   }

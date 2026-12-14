@@ -4,6 +4,7 @@ import kpn.api.common.ReplicationId
 import kpn.core.tools.config.Dirs
 import kpn.core.tools.status.StatusRepository
 import kpn.core.util.Log
+import kpn.database.base.DatabaseException
 import kpn.server.analyzer.engine.AnalyzerEngine
 import org.springframework.stereotype.Component
 
@@ -21,13 +22,14 @@ class AnalyzerImpl(
 
   private val log = Log(classOf[AnalyzerImpl])
 
-  var shutdownRequestReceived = false
-  var active = false
+  private var shutdownRequestReceived = false
+  private var active = false
 
   @PreDestroy
   def onExit(): Unit = {
     val SLEEP_SHUTDOWN_POLL_INTERVAL = 250
     log.info("Shutting down")
+    shutdownRequestReceived = true
     val seconds = 30
     val end = System.currentTimeMillis() + (seconds * 1000)
     while (active && System.currentTimeMillis() < end) {
@@ -69,9 +71,15 @@ class AnalyzerImpl(
       if (shutdownRequestReceived) {
         return
       }
-      engine.process(replicationId)
-      writeStatus(replicationId)
-      processLoop(replicationId)
+      val retry = processReplicationId(replicationId)
+      val nextReplicationId = if (retry) {
+        waitAfterDatabaseException()
+        previousReplicationId
+      }
+      else {
+        replicationId
+      }
+      processLoop(nextReplicationId)
     }
   }
 
@@ -79,7 +87,7 @@ class AnalyzerImpl(
     statusRepository.updaterStatus match {
       case Some(updaterReplicationId) => updaterReplicationId
       case None =>
-        val message = "Could not read " + dirs.updateStatus.getAbsolutePath
+        val message = s"Could not read ${dirs.updateStatus.getAbsolutePath}"
         log.error(message)
         throw new RuntimeException(message)
     }
@@ -91,5 +99,27 @@ class AnalyzerImpl(
 
   private def writeStatus(replicationId: ReplicationId): Unit = {
     statusRepository.write(new File(analyzerStatusFile), replicationId)
+  }
+
+  private def processReplicationId(replicationId: ReplicationId): Boolean = {
+    try {
+      engine.process(replicationId)
+      writeStatus(replicationId)
+      false
+    }
+    catch {
+      case e: DatabaseException =>
+        true
+    }
+  }
+
+  private def waitAfterDatabaseException(): Unit = {
+    val timeout = 60 * 5 // 5 minutes
+    log.info(s"wait $timeout seconds for retry after error")
+    var seconds = 0
+    while (!shutdownRequestReceived && seconds < timeout) {
+      Thread.sleep(1000)
+      seconds += 1
+    }
   }
 }
