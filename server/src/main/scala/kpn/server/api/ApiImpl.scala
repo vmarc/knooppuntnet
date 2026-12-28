@@ -24,7 +24,16 @@ class ApiImpl(metricsRepository: MetricsRepository) extends Api {
       RequestContext.instance.get() match {
         case None => log.info(s"NO LOGCONTEXT $action($args) (${elapsed}ms)")
         case Some(context) =>
-          log.info(s"${context.deviceClass} ${context.user} $action($args) (${elapsed}ms)")
+
+          val deviceClassString = context.deviceClass match {
+            case Some("Robot") => s"[Robot:${context.userAgentString}]"
+            case Some("Robot Mobile") => s"[Robot Mobile:${context.userAgentString}]"
+            case Some("Robot Imitator") => s"[Robot Imitator:${context.userAgentString}]"
+            case Some(deviceClass) => s"[$deviceClass]"
+            case None => "[?]"
+          }
+
+          log.info(s"$deviceClassString ${context.user} $action($args) (${elapsed}ms)")
           metricsRepository.saveApiAction(
             ApiAction(
               context.remoteAddress,

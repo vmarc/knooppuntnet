@@ -5,7 +5,7 @@
 
   <groupId>knooppuntnet</groupId>
   <artifactId>server</artifactId>
-  <version>4.3.74</version>
+  <version>4.3.75</version>
   <name>server</name>
   <description>knooppuntnet server</description>
 
@@ -358,7 +358,7 @@
     <dependency>
       <groupId>nl.basjes.parse.useragent</groupId>
       <artifactId>yauaa</artifactId>
-      <version>7.23.0</version>
+      <version>8.4.0</version>
     </dependency>
 
     <dependency>
