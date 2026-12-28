@@ -5,7 +5,7 @@ import kpn.api.custom.Tags
 import kpn.api.custom.Timestamp
 import kpn.core.doc.NetworkInfoDoc
 import kpn.core.overpass.OverpassQueryExecutor
-import kpn.core.overpass.OverpassQueryExecutorLocalImpl
+import kpn.core.overpass.OverpassQueryExecutorRemoteImpl
 import kpn.core.overpass.QueryNodes
 import kpn.core.overpass.QueryRelation
 import kpn.core.tools.config.Dirs
@@ -36,7 +36,7 @@ object ExportTool {
     val url = config.getProperty("prod.mongodb.url")
     val mongoClient = MongoClient(url)
     try {
-      val overpassQueryExecutor = new OverpassQueryExecutorLocalImpl()
+      val overpassQueryExecutor = new OverpassQueryExecutorRemoteImpl()
       val mongoDatabase = database(mongoClient, "kpn-prod")
       new ExportTool(mongoDatabase, overpassQueryExecutor).exportAll()
     }

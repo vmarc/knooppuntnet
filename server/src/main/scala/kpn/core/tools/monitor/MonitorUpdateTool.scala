@@ -2,7 +2,6 @@ package kpn.core.tools.monitor
 
 import kpn.api.base.ObjectId
 import kpn.core.overpass.OverpassQueryExecutor
-import kpn.core.overpass.OverpassQueryExecutorLocalImpl
 import kpn.core.overpass.OverpassQueryExecutorRemoteImpl
 import kpn.core.util.Log
 import kpn.database.base.Database
@@ -23,14 +22,7 @@ object MonitorUpdateTool {
         case Some(options) =>
           log.infoElapsed {
             Mongo.executeIn(options.databaseName) { database =>
-              val overpassQueryExecutor = {
-                if (options.remote) {
-                  new OverpassQueryExecutorRemoteImpl()
-                }
-                else {
-                  new OverpassQueryExecutorLocalImpl()
-                }
-              }
+              val overpassQueryExecutor = new OverpassQueryExecutorRemoteImpl()
               val tool = new MonitorUpdateTool(database, overpassQueryExecutor)
               tool.update()
             }

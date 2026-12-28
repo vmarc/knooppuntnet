@@ -1,7 +1,6 @@
 package kpn.server.analyzer
 
 import kpn.core.overpass.OverpassQueryExecutor
-import kpn.core.overpass.OverpassQueryExecutorLocalImpl
 import kpn.core.overpass.OverpassQueryExecutorRemoteImpl
 import kpn.core.tools.config.Dirs
 import kpn.core.tools.status.StatusRepository
@@ -25,13 +24,8 @@ class AnalyzerConfiguration {
   def statusRepository: StatusRepository = new StatusRepositoryImpl(dirs)
 
   @Bean
-  def overpassQueryExecutor(@Value("${app.overpass.remote:false}") remote: Boolean): OverpassQueryExecutor = {
-    if (remote) {
-      new OverpassQueryExecutorRemoteImpl()
-    }
-    else {
-      new OverpassQueryExecutorLocalImpl()
-    }
+  def overpassQueryExecutor(@Value("${app.overpass.url}") url: String): OverpassQueryExecutor = {
+    new OverpassQueryExecutorRemoteImpl(url)
   }
 
   @Bean
